@@ -30,6 +30,7 @@ dumbeq = { workspace = true }
 
 [dev-dependencies]
 iocore-test = { workspace = true }
+k9 = { workspace = true }
 clap = { version = "4.5.20", features = ["derive"] }
 serde_json = { version = "1.0.140" }
 

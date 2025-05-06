@@ -1,3 +1,4 @@
+use k9::assert_equal;
 use iocore::{User, guess_unix_home, unix_user_info_home, var as env_var, *};
 use iocore_test::path_to_test_file;
 
@@ -5,14 +6,14 @@ use iocore_test::path_to_test_file;
 #[test]
 fn test_guess_unix_home_macosx() {
     let user = env_var("USER").unwrap();
-    assert_eq!(guess_unix_home(&user).unwrap(), format!("/Users/{}", &user))
+    assert_equal!(guess_unix_home(&user).unwrap(), format!("/Users/{}", &user));
 }
 
 #[cfg(target_os = "linux")]
 #[test]
 fn test_guess_unix_home_linux() {
     let user = env_var("USER").unwrap();
-    assert_eq!(guess_unix_home(&user).unwrap(), format!("/home/{}", &user))
+    assert_equal!(guess_unix_home(&user).unwrap(), format!("/home/{}", &user));
 }
 
 #[test]
@@ -22,11 +23,11 @@ fn test_user_from_id_cmd_string() -> Result<()> {
     );
     let user = User::from_id_cmd_string(stdout)?;
 
-    assert_eq!(user.gid, Some(20));
-    assert_eq!(user.uid, 501);
-    assert_eq!(user.name, "name");
-    assert_eq!(user.group, Some("group".to_string()));
-    assert_eq!(
+    assert_equal!(user.gid, Some(20));
+    assert_equal!(user.uid, 501);
+    assert_equal!(user.name, "name");
+    assert_equal!(user.group, Some("group".to_string()));
+    assert_equal!(
         user.groups,
         vec![
             Group {
@@ -117,6 +118,6 @@ fn test_unix_user_info_home() -> Result<()> {
         .join("\n")
         .as_bytes(),
     )?;
-    assert_eq!(unix_user_info_home(passwd.to_string().as_str(), "root", 0)?, "/var/root");
+    assert_equal!(unix_user_info_home(passwd.to_string().as_str(), "root", 0)?, "/var/root");
     Ok(())
 }

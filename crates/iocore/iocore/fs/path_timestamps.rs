@@ -126,6 +126,7 @@ macro_rules! path_datetime_from_metadata_field {
 
 #[cfg(test)]
 mod tests {
+    use k9::assert_equal;
     use std::cmp::Ordering;
 
     use crate::{Path, PathDateTime, PathTimestamps, Result};
@@ -149,12 +150,12 @@ mod tests {
             created: PathDateTime::parse_from_str("2025-03-18T00:00:00", "%Y-%m-%dT%H:%M:%S")?,
         };
 
-        assert_eq!(old.cmp(&new), Ordering::Less);
-        assert_eq!(new.cmp(&old), Ordering::Greater);
+        assert_equal!(old.cmp(&new), Ordering::Less);
+        assert_equal!(new.cmp(&old), Ordering::Greater);
         let mut ts = vec![new.clone(), old.clone()];
         ts.sort();
 
-        assert_eq!(ts, vec![old, new]);
+        assert_equal!(ts, vec![old, new]);
         Ok(())
     }
     #[test]
@@ -197,7 +198,7 @@ mod tests {
             created: PathDateTime::parse_from_str("2025-03-18T00:00:00", "%Y-%m-%dT%H:%M:%S")?,
         };
 
-        assert_eq!(a, b);
+        assert_equal!(a, b);
         Ok(())
     }
 }

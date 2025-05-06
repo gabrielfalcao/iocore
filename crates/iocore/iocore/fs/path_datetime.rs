@@ -172,6 +172,7 @@ impl std::hash::Hash for PathDateTime {
 
 #[cfg(test)]
 mod tests {
+    use k9::assert_equal;
     use chrono::{DateTime, FixedOffset, Local, NaiveDate, TimeZone};
 
     use crate::PathDateTime;
@@ -180,12 +181,12 @@ mod tests {
     fn test_from_datetime_utc() {
         let datetime = DateTime::from_timestamp(1742346763, 0).unwrap();
         if std::env::var("TZ").unwrap_or_default() == "UTC" {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::from_datetime_utc(&datetime).to_string(),
                 "2025-03-19T01:12:43.000000000Z"
             );
         } else {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::from_datetime_utc(&datetime).to_string(),
                 "2025-03-18T22:12:43.000000000-03:00"
             );
@@ -203,12 +204,12 @@ mod tests {
             )
             .unwrap();
         if std::env::var("TZ").unwrap_or_default() == "UTC" {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::from_datetime_fixed_offset(&datetime).to_string(),
                 "2025-03-19T01:12:43.000000000Z"
             );
         } else {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::from_datetime_fixed_offset(&datetime).to_string(),
                 "2025-03-18T22:12:43.000000000-03:00"
             );
@@ -218,12 +219,12 @@ mod tests {
     fn test_from_datetime() {
         let datetime = DateTime::from_timestamp(1742346763, 0).unwrap().with_timezone(&Local);
         if std::env::var("TZ").unwrap_or_default() == "UTC" {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::from_datetime(&datetime).to_string(),
                 "2025-03-19T01:12:43.000000000Z"
             );
         } else {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::from_datetime(&datetime).to_string(),
                 "2025-03-18T22:12:43.000000000-03:00"
             );
@@ -232,12 +233,12 @@ mod tests {
     #[test]
     fn test_from_timestamp() {
         if std::env::var("TZ").unwrap_or_default() == "UTC" {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::from_timestamp(1742346763, 0).to_string(),
                 "2025-03-19T01:12:43.000000000Z"
             );
         } else {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::from_timestamp(1742346763, 0).to_string(),
                 "2025-03-18T22:12:43.000000000-03:00"
             );
@@ -246,19 +247,19 @@ mod tests {
     #[test]
     fn test_parse_from_str() {
         if std::env::var("TZ").unwrap_or_default() == "UTC" {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::parse_from_str("2025-03-19T01:12:43", "%Y-%m-%dT%H:%M:%S")
                     .unwrap()
                     .to_string(),
                 "2025-03-19T01:12:43.000000000Z"
             );
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::parse_from_str("2025-03-19T01:12:43", "%Y-%m-%dT%H:%M:%S")
                     .unwrap()
                     .to_string(),
                 "2025-03-19T01:12:43.000000000Z"
             );
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::parse_from_str(
                     "2025-03-19T01:12:43.123456789Z",
                     "%Y-%m-%dT%H:%M:%S.%fZ"
@@ -268,20 +269,20 @@ mod tests {
                 "2025-03-19T01:12:43.123456789Z"
             );
         } else {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::parse_from_str("2025-03-19T01:12:43", "%Y-%m-%dT%H:%M:%S")
                     .unwrap()
                     .to_string(),
                 "2025-03-18T22:12:43.000000000-03:00"
             );
 
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::parse_from_str("2025-03-19 01:12:43", "%Y-%m-%d %H:%M:%S")
                     .unwrap()
                     .to_string(),
                 "2025-03-18T22:12:43.000000000-03:00"
             );
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::parse_from_str(
                     "2025-03-19T01:12:43.123456789Z",
                     "%Y-%m-%dT%H:%M:%S.%fZ"
@@ -296,12 +297,12 @@ mod tests {
     fn test_to_array() {
         let datetime = DateTime::from_timestamp(1742346763, 0).unwrap();
         if std::env::var("TZ").unwrap_or_default() == "UTC" {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::from_datetime_utc(&datetime).to_array(),
                 [2025, 3, 19, 1, 12, 43]
             );
         } else {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::from_datetime_utc(&datetime).to_array(),
                 [2025, 3, 19, 1, 12, 43]
             );
@@ -327,12 +328,12 @@ mod tests {
         let datetime = DateTime::from_timestamp(1742346763, 0).unwrap();
 
         if std::env::var("TZ").unwrap_or_default() == "UTC" {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::from_datetime_utc(&datetime).local_datetime().to_string(),
                 "2025-03-19 01:12:43 +00:00"
             );
         } else {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::from_datetime_utc(&datetime).local_datetime().to_string(),
                 "2025-03-18 22:12:43 -03:00"
             );
@@ -343,12 +344,12 @@ mod tests {
         let datetime = DateTime::from_timestamp(1742346763, 0).unwrap();
 
         if std::env::var("TZ").unwrap_or_default() == "UTC" {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::from_datetime_utc(&datetime).utc_datetime().to_string(),
                 "2025-03-19 01:12:43 UTC"
             );
         } else {
-            assert_eq!(
+            assert_equal!(
                 PathDateTime::from_datetime_utc(&datetime).utc_datetime().to_string(),
                 "2025-03-19 01:12:43 UTC"
             );

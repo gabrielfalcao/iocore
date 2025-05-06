@@ -1,9 +1,10 @@
+use k9::assert_equal;
 use iocore::{glob, walk_dir, walk_globs, Error, NoopProgressHandler, Path, WalkProgressHandler};
 use iocore_test::{folder_path, path_to_test_folder};
 
 #[test]
 fn test_walk_globs_lib_folder() -> Result<(), Error> {
-    assert_eq!(
+    assert_equal!(
         walk_globs(vec![format!("iocore/*.rs")], NoopProgressHandler, None)?
             .iter()
             .filter(|path| !path.name().starts_with("."))
@@ -20,11 +21,11 @@ fn test_walk_globs() -> Result<(), Error> {
         target_glob_path.join(filename).write_unchecked(&[]);
     });
     let pattern = target_glob_path.join("*").to_string();
-    assert_eq!(target_glob_path.join("file5").exists(), true);
-    assert_eq!(target_glob_path.join("file8").is_file(), true);
-    assert_eq!(target_glob_path.join("file9").is_file(), true);
+    assert_equal!(target_glob_path.join("file5").exists(), true);
+    assert_equal!(target_glob_path.join("file8").is_file(), true);
+    assert_equal!(target_glob_path.join("file9").is_file(), true);
     let glob_matches = glob(&pattern)?.iter().map(|path| path.to_string()).collect::<Vec<String>>();
-    assert_eq!(
+    assert_equal!(
         glob_matches,
         vec![
             "tests/__test_files__/test_walk/test_walk_globs/file5",
@@ -36,7 +37,7 @@ fn test_walk_globs() -> Result<(), Error> {
         .iter()
         .map(|path| path.name())
         .collect::<Vec<String>>();
-    assert_eq!(matches, vec!["file5", "file8", "file9"]);
+    assert_equal!(matches, vec!["file5", "file8", "file9"]);
     Ok(())
 }
 #[test]
@@ -46,11 +47,11 @@ fn test_glob() -> Result<(), Error> {
         target_glob_path.join(filename).write_unchecked(&[]);
     });
     let pattern = target_glob_path.join("*").to_string();
-    assert_eq!(target_glob_path.join("file5").exists(), true);
-    assert_eq!(target_glob_path.join("file8").is_file(), true);
-    assert_eq!(target_glob_path.join("file9").is_file(), true);
+    assert_equal!(target_glob_path.join("file5").exists(), true);
+    assert_equal!(target_glob_path.join("file8").is_file(), true);
+    assert_equal!(target_glob_path.join("file9").is_file(), true);
     let glob_matches = glob(&pattern)?.iter().map(|path| path.to_string()).collect::<Vec<String>>();
-    assert_eq!(
+    assert_equal!(
         glob_matches,
         vec![
             "tests/__test_files__/test_walk/test_glob/file5",
@@ -72,7 +73,7 @@ fn test_walk_dir() -> Result<(), Error> {
         .map(|entry_path| entry_path.relative_to(&path).to_string())
         .collect::<Vec<String>>();
 
-    assert_eq!(
+    assert_equal!(
         results,
         vec![
             "env.rs",
@@ -115,7 +116,7 @@ fn test_walk_dir_no_aggregating_specific_directory() -> Result<(), Error> {
         })
         .map(|entry_path| entry_path.relative_to(&path).to_string())
         .collect::<Vec<String>>();
-    assert_eq!(
+    assert_equal!(
         results,
         vec![
             "env.rs",
@@ -161,7 +162,7 @@ fn test_walk_dir_skip_scanning_specific_directories() -> Result<(), Error> {
         .filter(|path| !path.is_directory())
         .map(|entry_path| entry_path.relative_to(&path).to_string())
         .collect::<Vec<String>>();
-    assert_eq!(
+    assert_equal!(
         results,
         vec![
             "env.rs",
@@ -204,9 +205,9 @@ fn test_walk_dir_error_handling_() -> Result<(), Error> {
             Ok(path.is_directory())
         }
     }
-    assert_eq!(
+    assert_equal!(
         walk_dir(&path, ErrorOnWalkHandler, None),
-        Err(Error::WalkDirError("PathScanningError: path shall not be scanned [depth:1] [iocore::walk::iocore_walk_dir:[crates/iocore/iocore/walk.rs:69]]\n".to_string())),
+        Err(Error::WalkDirError("PathScanningError: path shall not be scanned [depth:1] [iocore::walk::iocore_walk_dir:[crates/iocore/iocore/walk.rs:69]]\n".to_string()))
     );
     Ok(())
 }
@@ -215,6 +216,6 @@ fn test_walk_dir_error_handling_() -> Result<(), Error> {
 fn test_walk_dir_fixtures() -> Result<(), Error> {
     let path = folder_path!("fixtures");
     let entries = walk_dir(&path, NoopProgressHandler, None)?;
-    assert_eq!(entries.len(), 146);
+    assert_equal!(entries.len(), 146);
     Ok(())
 }

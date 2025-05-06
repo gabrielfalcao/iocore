@@ -110,12 +110,13 @@ pub(crate) fn fallback_cmp_paths_by_parts(a: &Path, b: &Path) -> Ordering {
 #[cfg(test)]
 mod test_very_specific_ordering {
     use crate::Path;
+    use k9::assert_equal;
     #[test]
     fn test_paths_should_be_ordered_alphabetically() {
         let mut paths =
             vec![Path::raw("zzzzz"), Path::raw("mmmmm"), Path::raw("nnnnn"), Path::raw("aaaaa")];
         paths.sort();
-        assert_eq!(
+        assert_equal!(
             paths,
             vec![Path::raw("aaaaa"), Path::raw("mmmmm"), Path::raw("nnnnn"), Path::raw("zzzzz"),]
         );
@@ -125,7 +126,7 @@ mod test_very_specific_ordering {
         let mut paths =
             vec![Path::raw("mmmmm"), Path::raw("mmm"), Path::raw("aaa"), Path::raw("aaaa")];
         paths.sort();
-        assert_eq!(
+        assert_equal!(
             paths,
             vec![Path::raw("aaa"), Path::raw("aaaa"), Path::raw("mmm"), Path::raw("mmmmm"),]
         );
@@ -141,7 +142,7 @@ mod test_very_specific_ordering {
             Path::raw("uv/wx/y"),
         ];
         paths.sort();
-        assert_eq!(
+        assert_equal!(
             paths,
             vec![
                 Path::raw("abcdefg"),

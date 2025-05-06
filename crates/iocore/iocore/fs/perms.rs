@@ -129,6 +129,7 @@ impl Into<u32> for PathPermissions {
 #[cfg(test)]
 mod tests_path_permissions {
     use trilobyte::TriloByte;
+    use k9::assert_equal;
 
     use crate::{Error, PathPermissions};
 
@@ -139,7 +140,7 @@ mod tests_path_permissions {
             group: TriloByte::from(5),
             other: TriloByte::from(4),
         };
-        assert_eq!(permissions.to_array(), [7, 5, 4]);
+        assert_equal!(permissions.to_array(), [7, 5, 4]);
     }
     #[test]
     fn test_permissions_to_string_octal() {
@@ -148,27 +149,27 @@ mod tests_path_permissions {
             group: TriloByte::from(5),
             other: TriloByte::from(4),
         };
-        assert_eq!(permissions.to_string_octal(), "754");
+        assert_equal!(permissions.to_string_octal(), "754");
     }
     #[test]
     fn test_parse_permissions_from_u32() {
         let result = PathPermissions::from_u32(0o754);
-        assert_eq!(result.is_ok(), true);
+        assert_equal!(result.is_ok(), true);
         let permissions = result.unwrap();
-        assert_eq!(permissions.to_string_octal(), "754");
+        assert_equal!(permissions.to_string_octal(), "754");
     }
     #[test]
     fn test_parse_permissions_from_string_octal() {
         let result = PathPermissions::from_string_octal("754");
-        assert_eq!(result.is_ok(), true);
+        assert_equal!(result.is_ok(), true);
         let permissions = result.unwrap();
-        assert_eq!(permissions.to_string_octal(), "754");
+        assert_equal!(permissions.to_string_octal(), "754");
     }
     #[test]
     fn test_parse_permissions_from_string_octal_error() {
         let result = PathPermissions::from_string_octal("909");
-        assert_eq!(result.is_err(), true);
-        assert_eq!(
+        assert_equal!(result.is_err(), true);
+        assert_equal!(
             result,
             Err(Error::FileSystemError("cannot parse u32 from 909 base 8: invalid digit found in string [iocore::fs::perms::PathPermissions::from_string_octal::{{closure}}:[crates/iocore/iocore/fs/perms.rs:36]]\n".to_string()))
         );
@@ -180,7 +181,7 @@ mod tests_path_permissions {
             group: TriloByte::from(5),
             other: TriloByte::from(4),
         };
-        assert_eq!(permissions.into_u32(), 0o754);
+        assert_equal!(permissions.into_u32(), 0o754);
     }
 
     #[test]
@@ -189,17 +190,17 @@ mod tests_path_permissions {
         permissions.set_user(true, true, true);
         permissions.set_group(true, false, true);
         permissions.set_other(true, false, false);
-        assert_eq!(permissions.to_string(), "754");
+        assert_equal!(permissions.to_string(), "754");
         permissions.set_user_executable(false);
-        assert_eq!(permissions.to_string(), "654");
+        assert_equal!(permissions.to_string(), "654");
         permissions.set_user_readable(false);
-        assert_eq!(permissions.to_string(), "254");
+        assert_equal!(permissions.to_string(), "254");
         permissions.set_group_executable(false);
-        assert_eq!(permissions.to_string(), "244");
+        assert_equal!(permissions.to_string(), "244");
         permissions.set_group_readable(false);
-        assert_eq!(permissions.to_string(), "204");
+        assert_equal!(permissions.to_string(), "204");
         permissions.set_other_readable(false);
-        assert_eq!(permissions.to_string(), "200");
+        assert_equal!(permissions.to_string(), "200");
     }
 }
 
@@ -221,22 +222,22 @@ impl Permission {
 #[cfg(test)]
 mod tests_permission {
     use trilobyte::TriloByte;
-
+    use k9::assert_equal;
     use super::Permission;
 
     #[test]
     fn test_permission_readable() {
-        assert_eq!(Permission(TriloByte(false, false, false)).readable(), false);
-        assert_eq!(Permission(TriloByte(true, false, false)).readable(), true);
+        assert_equal!(Permission(TriloByte(false, false, false)).readable(), false);
+        assert_equal!(Permission(TriloByte(true, false, false)).readable(), true);
     }
     #[test]
     fn test_permission_writable() {
-        assert_eq!(Permission(TriloByte(false, false, false)).writable(), false);
-        assert_eq!(Permission(TriloByte(false, true, false)).writable(), true);
+        assert_equal!(Permission(TriloByte(false, false, false)).writable(), false);
+        assert_equal!(Permission(TriloByte(false, true, false)).writable(), true);
     }
     #[test]
     fn test_permission_executable() {
-        assert_eq!(Permission(TriloByte(false, false, false)).executable(), false);
-        assert_eq!(Permission(TriloByte(false, false, true)).executable(), true);
+        assert_equal!(Permission(TriloByte(false, false, false)).executable(), false);
+        assert_equal!(Permission(TriloByte(false, false, true)).executable(), true);
     }
 }

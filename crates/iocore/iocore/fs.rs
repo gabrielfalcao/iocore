@@ -1111,6 +1111,15 @@ impl Path {
     pub fn within_users_path(&self) -> bool {
         self.try_canonicalize().to_string().starts_with(USERS_PATH)
     }
+
+    pub fn collapse(&self) -> Path {
+        let path = self.relative_to_cwd();
+        if path.is_absolute() {
+            path.tildify()
+        } else {
+            path
+        }
+    }
 }
 
 impl PartialEq for Path {
@@ -1182,7 +1191,7 @@ impl Ord for Path {
 }
 impl Debug for Path {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        write!(f, "[{:#?}]{}", core::ptr::from_ref(self), &self.relative_to_cwd().to_string())
+        write!(f, "iocore::Path({:#?})", &self.collapse().to_string())
     }
 }
 impl Display for Path {
@@ -1369,14 +1378,9 @@ impl<'de> Visitor<'de> for PathVisitor {
     }
 }
 
-/// [`Default`] implementation of [`Path`] is the current working directory
-impl Default for Path {
-    fn default() -> Path {
-        Path::cwd()
-    }
-}
 #[cfg(test)]
 mod tests {
+    use k9::assert_equal;
     use iocore_test::current_source_file;
 
     use crate::Path;
@@ -1384,28 +1388,28 @@ mod tests {
     fn test_path_relative_to() {
         let iocore_fs_path = Path::raw(current_source_file!());
         let iocore_lib_path = Path::raw(current_source_file!()).parent().unwrap();
-        assert_eq!(iocore_fs_path.relative_to(&iocore_lib_path).to_string(), "fs.rs");
-        assert_eq!(iocore_lib_path.relative_to(&iocore_fs_path).to_string(), "../");
+        assert_equal!(iocore_fs_path.relative_to(&iocore_lib_path).to_string(), "fs.rs");
+        assert_equal!(iocore_lib_path.relative_to(&iocore_fs_path).to_string(), "../");
     }
     #[test]
     fn test_path_relative_to_cwd() {
         let iocore_fs_path = Path::raw(current_source_file!());
-        assert_eq!(iocore_fs_path.relative_to_cwd().to_string(), "iocore/fs.rs");
+        assert_equal!(iocore_fs_path.relative_to_cwd().to_string(), "iocore/fs.rs");
     }
 
     #[test]
     fn test_serialize_and_deserialize() {
         let path = Path::raw(current_source_file!()).relative_to_cwd();
         let serialized = serde_json::to_string(&path).unwrap();
-        assert_eq!(serialized, "\"iocore/fs.rs\"");
-        assert_eq!(serde_json::from_str::<Path>(serialized.as_str()).unwrap(), path);
+        assert_equal!(serialized, "\"iocore/fs.rs\"");
+        assert_equal!(serde_json::from_str::<Path>(serialized.as_str()).unwrap(), path);
     }
 
     #[test]
     fn test_matches_regex() {
         let path = Path::raw("/Users/stevejobs/Library/Preferences");
         let result = path.matches_regex(r"^/Users/(?<user>[^/]+)/");
-        assert_eq!(result, Ok(true))
+        assert_equal!(result, Ok(true));
     }
     #[test]
     fn test_search_regex() {
@@ -1413,47 +1417,47 @@ mod tests {
         let result = Path::raw("/Users/stevejobs/Library/Preferences").search_regex(regex);
         assert!(result.is_ok());
         let (full, parts) = result.unwrap();
-        assert_eq!(full, "/Users/stevejobs/");
-        assert_eq!(parts, vec!["stevejobs"],);
+        assert_equal!(full, "/Users/stevejobs/");
+        assert_equal!(parts, vec!["stevejobs"]);
         let result = Path::raw("/private/var/root/Library/Preferences").search_regex(regex);
         assert!(result.is_ok());
         let (full, parts) = result.unwrap();
-        assert_eq!(full, "/private/var/root/");
-        assert_eq!(parts, vec!["root"],);
+        assert_equal!(full, "/private/var/root/");
+        assert_equal!(parts, vec!["root"]);
         let result = Path::raw("/var/root/Library/Preferences").search_regex(regex);
         assert!(result.is_ok());
         let (full, parts) = result.unwrap();
-        assert_eq!(full, "/var/root/");
-        assert_eq!(parts, vec!["root"],);
+        assert_equal!(full, "/var/root/");
+        assert_equal!(parts, vec!["root"]);
     }
 
     #[cfg(target_os = "macos")]
     #[test]
     fn test_users_path() {
-        assert_eq!(crate::USERS_PATH, "/Users");
+        assert_equal!(crate::USERS_PATH, "/Users");
     }
 
     #[cfg(target_os = "linux")]
     #[test]
     fn test_users_path() {
-        assert_eq!(crate::USERS_PATH, "/home");
+        assert_equal!(crate::USERS_PATH, "/home");
     }
 
     #[cfg(target_os = "macos")]
     #[test]
     fn test_path_within_users_path() {
         let path = Path::raw("/Users/stevejobs/darwin");
-        assert_eq!(path.within_users_path(), true);
+        assert_equal!(path.within_users_path(), true);
         let path = Path::raw("/private/etc");
-        assert_eq!(path.within_users_path(), false);
+        assert_equal!(path.within_users_path(), false);
     }
 
     #[cfg(target_os = "linux")]
     #[test]
     fn test_path_within_users_path() {
         let path = Path::raw("/home/linustorvalds/linux");
-        assert_eq!(path.within_users_path(), true);
+        assert_equal!(path.within_users_path(), true);
         let path = Path::raw("/opt/lib");
-        assert_eq!(path.within_users_path(), false);
+        assert_equal!(path.within_users_path(), false);
     }
 }

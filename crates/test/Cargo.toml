@@ -23,3 +23,6 @@ bench = false
 
 [dependencies]
 iocore = { workspace = true }
+
+[dev-dependencies]
+k9 = { workspace = true }

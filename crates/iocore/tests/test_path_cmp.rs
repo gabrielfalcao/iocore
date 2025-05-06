@@ -1,5 +1,6 @@
 #[cfg(test)]
 mod test_very_specific_ordering_files {
+    use k9::assert_equal;
     use iocore::Path;
     use iocore_test::path_to_test_file;
     #[test]
@@ -11,7 +12,7 @@ mod test_very_specific_ordering_files {
             path_to_test_file!("aaaaa"),
         ];
         paths.sort();
-        assert_eq!(
+        assert_equal!(
             paths,
             vec![
                 Path::raw(
@@ -38,7 +39,7 @@ mod test_very_specific_ordering_files {
             path_to_test_file!("aaaa"),
         ];
         paths.sort();
-        assert_eq!(
+        assert_equal!(
             paths,
             vec![
                 Path::raw(
@@ -67,7 +68,7 @@ mod test_very_specific_ordering_files {
             path_to_test_file!("uv/wx/y"),
         ];
         paths.sort();
-        assert_eq!(
+        assert_equal!(
             paths,
             vec![
                 Path::raw(
@@ -94,6 +95,7 @@ mod test_very_specific_ordering_files {
 }
 #[cfg(test)]
 mod test_very_specific_ordering_folders {
+    use k9::assert_equal;
     use iocore::Path;
     use iocore_test::path_to_test_folder;
     #[test]
@@ -105,7 +107,7 @@ mod test_very_specific_ordering_folders {
             path_to_test_folder!("aaaaa"),
         ];
         paths.sort();
-        assert_eq!(
+        assert_equal!(
             paths,
             vec![
                 Path::raw(
@@ -132,7 +134,7 @@ mod test_very_specific_ordering_folders {
             path_to_test_folder!("aaaa"),
         ];
         paths.sort();
-        assert_eq!(
+        assert_equal!(
             paths,
             vec![
                 Path::raw(
@@ -161,7 +163,7 @@ mod test_very_specific_ordering_folders {
             path_to_test_folder!("uv/wx/y"),
         ];
         paths.sort();
-        assert_eq!(
+        assert_equal!(
             paths,
             vec![
                 Path::raw(
@@ -189,6 +191,7 @@ mod test_very_specific_ordering_folders {
 
 #[cfg(test)]
 mod test_very_specific_ordering_files_and_dictories {
+    use k9::assert_equal;
     use iocore::Path;
     use iocore_test::{path_to_test_file, path_to_test_folder};
     #[test]
@@ -202,7 +205,7 @@ mod test_very_specific_ordering_files_and_dictories {
             path_to_test_file!("aaaaa"),
         ];
         paths.sort();
-        assert_eq!(
+        assert_equal!(
             paths,
             vec![
                 Path::raw(
@@ -235,7 +238,7 @@ mod test_very_specific_ordering_files_and_dictories {
             path_to_test_folder!("aaaa"),
         ];
         paths.sort();
-        assert_eq!(
+        assert_equal!(
             paths,
             vec![
                 Path::raw(
@@ -269,7 +272,7 @@ mod test_very_specific_ordering_files_and_dictories {
             path_to_test_file!("uv/wx/y"),
         ];
         paths.sort();
-        assert_eq!(
+        assert_equal!(
             paths,
             vec![
                 Path::raw(

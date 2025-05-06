@@ -57,30 +57,31 @@ impl std::fmt::Display for LsPathType {
 }
 #[cfg(test)]
 mod tests {
+    use k9::assert_equal;
     use crate::{LsPathType, PathType};
 
     #[test]
     fn test_ls_path_type_from_path_type() {
-        assert_eq!(LsPathType::from(PathType::File), LsPathType::File);
-        assert_eq!(LsPathType::from(PathType::Symlink), LsPathType::Symlink);
-        assert_eq!(LsPathType::from(PathType::Setuid), LsPathType::Setuid);
-        assert_eq!(LsPathType::from(PathType::Directory), LsPathType::Directory);
-        assert_eq!(LsPathType::from(PathType::None), LsPathType::None);
+        assert_equal!(LsPathType::from(PathType::File), LsPathType::File);
+        assert_equal!(LsPathType::from(PathType::Symlink), LsPathType::Symlink);
+        assert_equal!(LsPathType::from(PathType::Setuid), LsPathType::Setuid);
+        assert_equal!(LsPathType::from(PathType::Directory), LsPathType::Directory);
+        assert_equal!(LsPathType::from(PathType::None), LsPathType::None);
     }
     #[test]
     fn test_ls_path_type_into_char() {
-        assert_eq!(LsPathType::File.into_char(), '-');
-        assert_eq!(LsPathType::Symlink.into_char(), 'l');
-        assert_eq!(LsPathType::Setuid.into_char(), 's');
-        assert_eq!(LsPathType::Directory.into_char(), 'd');
-        assert_eq!(LsPathType::None.into_char(), '?');
+        assert_equal!(LsPathType::File.into_char(), '-');
+        assert_equal!(LsPathType::Symlink.into_char(), 'l');
+        assert_equal!(LsPathType::Setuid.into_char(), 's');
+        assert_equal!(LsPathType::Directory.into_char(), 'd');
+        assert_equal!(LsPathType::None.into_char(), '?');
     }
     #[test]
     fn test_ls_path_type_to_string() {
-        assert_eq!(LsPathType::File.to_string(), "-");
-        assert_eq!(LsPathType::Symlink.to_string(), "l");
-        assert_eq!(LsPathType::Setuid.to_string(), "s");
-        assert_eq!(LsPathType::Directory.to_string(), "d");
-        assert_eq!(LsPathType::None.to_string(), "?");
+        assert_equal!(LsPathType::File.to_string(), "-");
+        assert_equal!(LsPathType::Symlink.to_string(), "l");
+        assert_equal!(LsPathType::Setuid.to_string(), "s");
+        assert_equal!(LsPathType::Directory.to_string(), "d");
+        assert_equal!(LsPathType::None.to_string(), "?");
     }
 }
