@@ -30,6 +30,7 @@ pub(crate) mod fs;
 pub(crate) mod sh;
 pub(crate) mod sys;
 pub(crate) mod walk;
+pub(crate) mod term;
 
 pub use env::{args, args_from_string, var};
 pub use errors::{Error, Result};
@@ -56,6 +57,9 @@ pub use sys::{
     parse_u32, safe_string, unix_user_info_home,
 };
 pub use walk::{Depth, NoopProgressHandler, WalkProgressHandler, glob, walk_dir, walk_globs};
+
+
+pub use term::{color_support, truecolor_support, color256_support};
 
 lazy_static! {
     pub static ref XPC_INFO: XPC = XPC::from_env();

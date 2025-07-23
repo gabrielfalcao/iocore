@@ -134,6 +134,17 @@ pub fn walk_dir(
     Ok(result)
 }
 
+
+#[cfg(not(feature = "walk-glob"))]
+pub fn walk_globs(
+    _globs_: Vec<impl std::fmt::Display>,
+    _handle_: impl WalkProgressHandler,
+    _max_depth_: Option<MaxDepth>,
+) -> Result<Vec<Path>, Error> {
+    Err(Error::CrateError(format!("walk_globs requires the feature `walk-glob'")))
+}
+
+#[cfg(feature = "walk-glob")]
 pub fn walk_globs(
     globs: Vec<impl std::fmt::Display>,
     handle: impl WalkProgressHandler,
@@ -160,6 +171,12 @@ pub fn walk_globs(
     Ok(result)
 }
 
+#[cfg(not(feature = "walk-glob"))]
+pub fn glob(_pattern_: impl std::fmt::Display) -> Result<Vec<Path>, Error> {
+    Err(Error::CrateError(format!("iocore::glob requires the feature `walk-glob'")))
+}
+
+#[cfg(feature = "walk-glob")]
 pub fn glob(pattern: impl std::fmt::Display) -> Result<Vec<Path>, Error> {
     let mut result = Vec::<Path>::new();
     let pattern = pattern.to_string();

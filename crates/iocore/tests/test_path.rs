@@ -13,7 +13,9 @@ use trilobyte::TriloByte;
 #[test]
 fn test_path_join() -> Result<()> {
     let folder = Path::new("folder");
+    assert_equal!(folder.to_string(), "folder");
     assert_equal!(folder.join("a"), Path::new("folder/a"));
+    assert_equal!(folder.join("a").to_string(), "folder/a");
     assert_equal!(folder.join("a/b"), Path::new("folder/a/b"));
     assert_equal!(folder.join("a").join("b"), Path::new("folder/a/b"));
     assert_equal!(folder.join("/a"), Path::new("/a"));
@@ -36,13 +38,13 @@ fn test_join_extension() -> Result<()> {
 }
 
 #[test]
-fn test_tildify() -> Result<()> {
+fn test_abbreviate() -> Result<()> {
     let cargo_path = Path::raw(iocore::USER.home()?).join(".cargo");
 
     assert_equal!(cargo_path.to_string().starts_with("~"), false);
-    assert_equal!(cargo_path.tildify().to_string(), "~/.cargo");
+    assert_equal!(cargo_path.abbreviate().to_string(), "~/.cargo");
 
-    assert_equal!(Path::new(cargo_path.tildify().to_string()).to_string(), cargo_path.to_string());
+    assert_equal!(Path::new(cargo_path.abbreviate().to_string()).to_string(), cargo_path.to_string());
     Ok(())
 }
 
@@ -73,7 +75,7 @@ fn test_path_safe() -> Result<()> {
     let long_name = (0..64).map(|_| "noon".to_string()).collect::<String>();
     assert_equal!(
         Path::safe(long_name),
-        Err(Error::FileSystemError("path too long in macos: \"noonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoon\" [iocore::fs::Path::safe:[crates/iocore/iocore/fs.rs:89]]\n".to_string()))
+        Err(Error::FileSystemError("path too long in macos: \"noonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoon\" [iocore::fs::Path::safe:[crates/src/src/fs.rs:89]]\n".to_string()))
     );
     let long_path_with_short_names = (0..256)
         .map(|_| "noon".to_string())
@@ -365,6 +367,11 @@ fn test_path_canonicalize() -> Result<()> {
         Path::raw("~").canonicalize()?,
         Path::raw(iocore::USERS_PATH).join(&iocore::User::id()?.name)
     );
+    assert_equal!(
+        Path::raw(file!()).canonicalize()?.to_string().ends_with("test_path.rs"),
+        true
+
+    );
     Ok(())
 }
 
@@ -425,7 +432,11 @@ fn test_path_set_permissions() -> Result<()> {
 }
 
 #[test]
-fn test_writable_symlink() -> Result<()> {
+fn test_expand_home() -> Result<()> {
+    let path = Path::raw("~/.config/ps1.toml").try_canonicalize();
+    assert_equal!(path.to_string(), concat!(env!("HOME"), "/.config/ps1.toml"));
+    let path = Path::raw("~/foo.bar").try_canonicalize();
+    assert_equal!(path.to_string(), concat!(env!("HOME"), "/foo.bar"));
     Ok(())
 }
 

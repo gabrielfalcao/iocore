@@ -5,12 +5,12 @@ use iocore_test::{folder_path, path_to_test_folder};
 #[test]
 fn test_walk_globs_lib_folder() -> Result<(), Error> {
     assert_equal!(
-        walk_globs(vec![format!("iocore/*.rs")], NoopProgressHandler, None)?
+        walk_globs(vec![format!("src/*.rs")], NoopProgressHandler, None)?
             .iter()
             .filter(|path| !path.name().starts_with("."))
             .map(|path| path.name())
             .collect::<Vec<String>>(),
-        vec!["env.rs", "errors.rs", "fs.rs", "lib.rs", "sh.rs", "sys.rs", "walk.rs",]
+        vec!["env.rs", "errors.rs", "fs.rs", "lib.rs", "sh.rs", "sys.rs", "term.rs", "walk.rs",]
     );
     Ok(())
 }
@@ -82,6 +82,7 @@ fn test_walk_dir() -> Result<(), Error> {
             "lib.rs",
             "sh.rs",
             "sys.rs",
+            "term.rs",
             "walk.rs",
             "fs/filename.rs",
             "fs/ls_path_type.rs",
@@ -125,6 +126,7 @@ fn test_walk_dir_no_aggregating_specific_directory() -> Result<(), Error> {
             "lib.rs",
             "sh.rs",
             "sys.rs",
+            "term.rs",
             "walk.rs",
             "fs/filename.rs",
             "fs/ls_path_type.rs",
@@ -171,6 +173,7 @@ fn test_walk_dir_skip_scanning_specific_directories() -> Result<(), Error> {
             "lib.rs",
             "sh.rs",
             "sys.rs",
+            "term.rs",
             "walk.rs",
             "fs/filename.rs",
             "fs/ls_path_type.rs",
@@ -207,7 +210,7 @@ fn test_walk_dir_error_handling_() -> Result<(), Error> {
     }
     assert_equal!(
         walk_dir(&path, ErrorOnWalkHandler, None),
-        Err(Error::WalkDirError("PathScanningError: path shall not be scanned [depth:1] [iocore::walk::iocore_walk_dir:[crates/iocore/iocore/walk.rs:69]]\n".to_string()))
+        Err(Error::WalkDirError("PathScanningError: path shall not be scanned [depth:1] [iocore::walk::iocore_walk_dir:[crates/src/src/walk.rs:69]]\n".to_string()))
     );
     Ok(())
 }

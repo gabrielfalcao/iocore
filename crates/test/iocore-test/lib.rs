@@ -62,7 +62,7 @@ macro_rules! current_source_file {
 /// `path_to_test_file` returns the path to an empty file within the same dir as the calling test file, creates parent directories if necessary and deletes the file if exists
 #[macro_export]
 macro_rules! path_to_test_file {
-    ($name:expr) => {{
+    ($name:expr $(,)?) => {{
         let path = $crate::folder_path!("__test_files__").join($crate::test_name!()).join($name);
         path.parent().unwrap().mkdir().map(|_| ()).unwrap_or_default();
         path.delete().map(|_| ()).unwrap_or_default();
@@ -80,7 +80,7 @@ macro_rules! folder_path {
             .expect(&format!("{:#?} has no parent folder!!", $crate::current_source_file!()));
         path
     }};
-    ($name:expr) => {{
+    ($name:expr $(,)?) => {{
         let path = $crate::folder_path!();
         let path = path.join($name);
         path.mkdir_unchecked();
@@ -91,7 +91,7 @@ macro_rules! folder_path {
 #[macro_export]
 macro_rules! directory_path {
     () => {{ $crate::folder_path!() }};
-    ($name:expr) => {
+    ($name:expr $(,)?) => {
         $crate::folder_path!($name)
     };
 }
@@ -99,7 +99,7 @@ macro_rules! directory_path {
 /// `test_folder_parent_path` returns the parent folder of the test file which calls it joined with the given "name" (creates the directory if necessary)
 #[macro_export]
 macro_rules! test_folder_parent_path {
-    ($name:expr) => {{
+    ($name:expr $(,)?) => {{
         let path = iocore::Path::raw($crate::current_source_file!())
             .relative_to_cwd()
             .parent()
@@ -112,7 +112,7 @@ macro_rules! test_folder_parent_path {
 /// `test_directory_parent_path` returns the parent directory of the test file which calls it joined with the given "name" (creates the directory if necessary)
 #[macro_export]
 macro_rules! test_directory_parent_path {
-    ($name:expr) => {{ $crate::test_folder_parent_path($name) }};
+    ($name:expr $(,)?) => {{ $crate::test_folder_parent_path($name) }};
 }
 /// `test_name` returns the name of the test function
 #[macro_export]
@@ -136,7 +136,7 @@ macro_rules! path_to_test_folder {
         path.mkdir_unchecked();
         path
     }};
-    ($name:expr) => {{
+    ($name:expr $(,)?) => {{
         let path = $crate::path_to_test_folder!().join($name);
         path.mkdir_unchecked();
         path
@@ -147,5 +147,5 @@ macro_rules! path_to_test_folder {
 #[macro_export]
 macro_rules! path_to_test_directory {
     () => {{ $crate::path_to_test_folder!() }};
-    ($name:expr) => {{ $crate::path_to_test_folder!($name) }};
+    ($name:expr $(,)?) => {{ $crate::path_to_test_folder!($name) }};
 }

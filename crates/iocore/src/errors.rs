@@ -26,6 +26,7 @@ pub enum Error {
     ShellCommandError(String),
     ParseError(String),
     PatternMismatch(String),
+    CrateError(String),
 }
 
 impl std::fmt::Display for Error {
@@ -54,6 +55,7 @@ impl std::fmt::Display for Error {
             Error::ShellCommandError(error) => write!(f, "ShellCommandError: {}", error),
             Error::ParseError(error) => write!(f, "ParseError: {}", error),
             Error::PatternMismatch(error) => write!(f, "PatternMismatch: {}", error),
+            Error::CrateError(error) => write!(f, "CrateError: {}", error),
         }
     }
 }

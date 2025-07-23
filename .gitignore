@@ -13,3 +13,4 @@ tests/*
 !tests/*.rs
 *.profraw
 __test_files__
+.logs/

@@ -17,7 +17,7 @@ cargo-args = ["-Zmtime-on-use", "-Zavoid-dev-deps", "-Zcustom_mir"]
 
 [dependencies]
 chrono = { workspace = true }
-glob = { workspace = true }
+glob = { workspace = true, optional = true }
 lazy_static = { workspace = true }
 sanitation = { workspace = true }
 serde = { workspace = true }
@@ -28,6 +28,9 @@ trilobyte = { workspace = true }
 shlex = { workspace = true }
 dumbeq = { workspace = true }
 
+[features]
+walk-glob = ["dep:glob"]
+
 [dev-dependencies]
 iocore-test = { workspace = true }
 k9 = { workspace = true }
@@ -36,4 +39,4 @@ serde_json = { version = "1.0.140" }
 
 [lib]
 name = "iocore"
-path = "iocore/lib.rs"
+path = "src/lib.rs"

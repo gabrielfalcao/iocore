@@ -9,6 +9,7 @@ pub(crate) mod path_utils;
 pub(crate) mod perms;
 pub(crate) mod size;
 use std::borrow::Cow;
+use std::ops::Deref;
 use std::cmp::Ordering;
 use std::collections::VecDeque;
 use std::fmt::{Debug, Display};
@@ -21,7 +22,6 @@ use std::process::Stdio;
 use std::str::FromStr;
 use std::string::ToString;
 use std::sync::RwLock;
-
 use opts::OpenOptions;
 use path_cmp::{
     cmp_paths_by_parts, partial_cmp_paths_by_parts, path_ord_split_clamp, path_ord_split_max,
@@ -62,7 +62,7 @@ pub const ROOT_PATH_STR: &'static str = MAIN_SEPARATOR_STR;
 pub struct Path {
     lock: RwLock<String>,
 }
-impl Path {
+impl <'a>Path {
     /// `new` creates a new [`Path`] expanding `~` to the current unix user HOME.
     pub fn new(path: impl std::fmt::Display) -> Path {
         match Path::safe(path) {
@@ -148,8 +148,8 @@ impl Path {
         Path::raw(crate::sh::shell_command_stdout("mktemp -q", ".").unwrap().trim())
     }
 
-    /// `tildify` returns a new [`Path`] where the current unix user HOME is replaced with "~/"
-    pub fn tildify(&self) -> Path {
+    /// `abbreviate` returns a new [`Path`] where the current unix user HOME is replaced with "~/"
+    pub fn abbreviate(&self) -> Path {
         let t = crate::TILDE.to_string();
         let s = self.to_string();
         if s.starts_with(&t) {
@@ -186,7 +186,7 @@ impl Path {
         (*lock).to_string()
     }
 
-    pub fn path<'a>(&self) -> &'a std::path::Path {
+    pub fn path(&self) -> &'a std::path::Path {
         let mut pathbuf = std::path::PathBuf::new();
         for part in self.split() {
             pathbuf.push(part);
@@ -235,7 +235,7 @@ impl Path {
                 return Path::raw(sub_path);
             }
         } else {
-            todo!("please open an issue at https://github.com/gabrielfalcao/iocore/issues or submit a pull-request with instructions of how to reproduce the current scenario:\nself.relative_to(other) where self={} and other={}", self.to_string(), t.to_string());
+            todo!("please open an issue at https://github.com/gabrielfalcao/src/issues or submit a pull-request with instructions of how to reproduce the current scenario:\nself.relative_to(other) where self={} and other={}", self.to_string(), t.to_string());
         }
         let new_path = Path::raw(&t);
         return new_path;
@@ -279,7 +279,7 @@ impl Path {
         if !self.exists() {
             self.mkdir_parents()?;
         }
-        Ok(File::create(&self.path()).map_err(|e| traceback!(FileSystemError, e))?)
+        Ok(File::create(&self).map_err(|e| traceback!(FileSystemError, e))?)
     }
 
     /// `write` writes bytes to file under path, truncates existing
@@ -347,7 +347,7 @@ impl Path {
         if !to.exists() && create_missing_parents_at_target {
             to.mkdir_parents()?;
         }
-        match std::fs::rename(self.path(), to.path()) {
+        match std::fs::rename(&self, to.path()) {
             Ok(_) => Ok(to),
             Err(error) =>
                 return Err(traceback!(
@@ -368,11 +368,11 @@ impl Path {
                     Err(_) => {},
                 };
             }
-            std::fs::remove_dir(self.path()).map_err(|e| {
+            std::fs::remove_dir(&self).map_err(|e| {
                 traceback!(FileSystemError, "DeleteDirectory {:#?}: {}", self.to_string(), e)
             })?;
         } else if self.exists() {
-            std::fs::remove_file(self.path()).map_err(|e| {
+            std::fs::remove_file(&self).map_err(|e| {
                 traceback!(FileSystemError, "DeleteFile {:#?}: {}", self.to_string(), e)
             })?;
         }
@@ -380,7 +380,7 @@ impl Path {
     }
 
     pub fn open(&self, open_options: &mut OpenOptions) -> Result<File, Error> {
-        open_options.open(self.path())
+        open_options.open(self)
     }
 
     pub fn to_stdio(&self, open_options: &mut OpenOptions) -> Result<Stdio, Error> {
@@ -480,12 +480,12 @@ impl Path {
     }
 
     pub fn set_permissions(&mut self, permissions: &PathPermissions) -> Result<Path, Error> {
-        let info = std::fs::metadata(self.path()).map_err(|error| {
+        let info = std::fs::metadata(&self).map_err(|error| {
             traceback!(FileSystemError, "obtaining metadata of {:#?}: {}", self.to_string(), error)
         })?;
         let mut info_permissions = info.permissions();
         info_permissions.set_mode((*permissions).into());
-        std::fs::set_permissions(self.path(), info_permissions).map_err(|error| {
+        std::fs::set_permissions(&self, info_permissions).map_err(|error| {
             traceback!(
                 FileSystemError,
                 "setting permissions {} of {:#?}: {}",
@@ -871,7 +871,7 @@ impl Path {
     }
 
     fn path_metadata(&self) -> Result<std::fs::Metadata, Error> {
-        Ok(std::fs::metadata(self.path()).map_err(|error| {
+        Ok(std::fs::metadata(&self).map_err(|error| {
             traceback!(
                 FileSystemError,
                 "error obtaining metadata of of {:#?}: {}",
@@ -1115,7 +1115,7 @@ impl Path {
     pub fn collapse(&self) -> Path {
         let path = self.relative_to_cwd();
         if path.is_absolute() {
-            path.tildify()
+            path.abbreviate()
         } else {
             path
         }
@@ -1223,6 +1223,12 @@ impl Into<::std::path::PathBuf> for Path {
 }
 impl AsRef<std::path::Path> for Path {
     fn as_ref(&self) -> &std::path::Path {
+        self.path()
+    }
+}
+impl Deref for Path {
+    type Target = std::path::Path;
+    fn deref(&self) -> &std::path::Path {
         self.path()
     }
 }
@@ -1394,14 +1400,14 @@ mod tests {
     #[test]
     fn test_path_relative_to_cwd() {
         let iocore_fs_path = Path::raw(current_source_file!());
-        assert_equal!(iocore_fs_path.relative_to_cwd().to_string(), "iocore/fs.rs");
+        assert_equal!(iocore_fs_path.relative_to_cwd().to_string(), "src/fs.rs");
     }
 
     #[test]
     fn test_serialize_and_deserialize() {
         let path = Path::raw(current_source_file!()).relative_to_cwd();
         let serialized = serde_json::to_string(&path).unwrap();
-        assert_equal!(serialized, "\"iocore/fs.rs\"");
+        assert_equal!(serialized, "\"src/fs.rs\"");
         assert_equal!(serde_json::from_str::<Path>(serialized.as_str()).unwrap(), path);
     }
 

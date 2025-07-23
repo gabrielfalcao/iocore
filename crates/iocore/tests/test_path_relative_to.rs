@@ -32,19 +32,19 @@ fn test_relative_to_child_to_parent() -> Result<()> {
 #[test]
 fn test_relative_to_cwd() -> Result<()> {
     assert_equal!(
-        Path::cwd().join("iocore/fs/exceptions.rs").relative_to_cwd(),
-        Path::raw("iocore/fs/exceptions.rs")
+        Path::cwd().join("src/fs/exceptions.rs").relative_to_cwd(),
+        Path::raw("src/fs/exceptions.rs")
     );
     assert_equal!(
-        Path::cwd().join("crates/io/iocore/fs/exceptions.rs").relative_to_cwd(),
-        Path::raw("crates/io/iocore/fs/exceptions.rs")
+        Path::cwd().join("crates/io/src/fs/exceptions.rs").relative_to_cwd(),
+        Path::raw("crates/io/src/fs/exceptions.rs")
     );
     assert_equal!(
-        Path::cwd().join("crates/io/iocore/fs/exceptions.rs").relative_to(&Path::cwd()),
-        Path::raw("crates/io/iocore/fs/exceptions.rs")
+        Path::cwd().join("crates/io/src/fs/exceptions.rs").relative_to(&Path::cwd()),
+        Path::raw("crates/io/src/fs/exceptions.rs")
     );
     assert_equal!(
-        Path::cwd().relative_to(&Path::cwd().join("crates/io/iocore/fs/exceptions.rs")),
+        Path::cwd().relative_to(&Path::cwd().join("crates/io/src/fs/exceptions.rs")),
         Path::raw("../../../../../")
     );
     assert_equal!(

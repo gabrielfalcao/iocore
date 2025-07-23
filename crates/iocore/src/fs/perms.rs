@@ -171,7 +171,7 @@ mod tests_path_permissions {
         assert_equal!(result.is_err(), true);
         assert_equal!(
             result,
-            Err(Error::FileSystemError("cannot parse u32 from 909 base 8: invalid digit found in string [iocore::fs::perms::PathPermissions::from_string_octal::{{closure}}:[crates/iocore/iocore/fs/perms.rs:36]]\n".to_string()))
+            Err(Error::FileSystemError("cannot parse u32 from 909 base 8: invalid digit found in string [iocore::fs::perms::PathPermissions::from_string_octal::{{closure}}:[crates/src/src/fs/perms.rs:36]]\n".to_string()))
         );
     }
     #[test]
