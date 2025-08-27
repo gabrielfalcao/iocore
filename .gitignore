@@ -14,3 +14,4 @@ tests/*
 *.profraw
 __test_files__
 .logs/
+*.log
