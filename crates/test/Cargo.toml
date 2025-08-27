@@ -17,7 +17,7 @@ cargo-args = ["-Zmtime-on-use", "-Zavoid-dev-deps", "-Zcustom_mir"]
 
 [lib]
 name = "iocore_test"
-path = "iocore-test/lib.rs"
+path = "src/lib.rs"
 doctest = false
 bench = false
 
