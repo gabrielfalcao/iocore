@@ -6,7 +6,7 @@ members = [
 ]
 
 [workspace.package]
-version = "3.1.0"
+version = "3.2.0"
 edition = "2024"
 
 description = """IOCore is a safe library for unix CLI tools and Systems programming.
@@ -57,7 +57,7 @@ shlex = "2.0.1"
 dumbeq = "0.1.2"
 k9 = "0.12.0"
 
-iocore = { version = "3.1.0", path = "crates/iocore", default-features = false }
+iocore = { version = "3.2.0", path = "crates/iocore", default-features = false }
 iocore-test = { path = "crates/test", default-features = false }
 
 [workspace.lints.rust]
