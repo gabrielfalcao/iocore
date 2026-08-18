@@ -72,8 +72,8 @@ impl From<thread_groups::Error> for Error {
         Error::ThreadGroupError(e.to_string())
     }
 }
-impl From<sanitation::Error<'_>> for Error {
-    fn from(e: sanitation::Error<'_>) -> Self {
+impl From<sanitation::Error> for Error {
+    fn from(e: sanitation::Error) -> Self {
         Error::SafetyError(e.to_string())
     }
 }
