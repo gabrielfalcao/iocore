@@ -1,4 +1,4 @@
-use trilobyte::{high_water_mark_u8_to_trilobyte, TriloByte};
+use trilobyte::{TriloByte, high_water_mark_u8_to_trilobyte};
 
 use crate::traceback;
 /// `PathPermissions`
@@ -128,8 +128,8 @@ impl Into<u32> for PathPermissions {
 }
 #[cfg(test)]
 mod tests_path_permissions {
-    use trilobyte::TriloByte;
     use k9::assert_equal;
+    use trilobyte::TriloByte;
 
     use crate::{Error, PathPermissions};
 
@@ -207,22 +207,23 @@ mod tests_path_permissions {
 pub struct Permission(TriloByte);
 impl Permission {
     pub fn readable(&self) -> bool {
-        self.0 .0 == true
+        self.0.0 == true
     }
 
     pub fn writable(&self) -> bool {
-        self.0 .1 == true
+        self.0.1 == true
     }
 
     pub fn executable(&self) -> bool {
-        self.0 .2 == true
+        self.0.2 == true
     }
 }
 
 #[cfg(test)]
 mod tests_permission {
-    use trilobyte::TriloByte;
     use k9::assert_equal;
+    use trilobyte::TriloByte;
+
     use super::Permission;
 
     #[test]

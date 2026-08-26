@@ -1,9 +1,6 @@
-use k9::assert_equal;
 use iocore::{Path, Result};
-use iocore_test::{
-    current_source_file, folder_path, path_to_test_file,
-    path_to_test_folder,
-};
+use iocore_test::{current_source_file, folder_path, path_to_test_file, path_to_test_folder};
+use k9::assert_equal;
 
 #[test]
 fn test_relative_to_parent_to_child_no_trailing_slash_both_non_existing_paths() -> Result<()> {

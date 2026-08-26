@@ -37,10 +37,7 @@ pub struct Opt {
 }
 impl Opt {
     pub fn matcher(&self) -> SimpleMatcher {
-        SimpleMatcher {
-            matches: Vec::new(),
-            opt: self.clone(),
-        }
+        SimpleMatcher { matches: Vec::new(), opt: self.clone() }
     }
 }
 #[derive(Clone, Debug)]
@@ -74,9 +71,5 @@ impl WalkProgressHandler for SimpleMatcher {
 
 pub fn path_to_directory(s: &str) -> ::std::result::Result<Path, String> {
     let path = Path::new(s).canonicalize().map_err(|y| y.to_string())?;
-    if path.is_dir() {
-        Ok(path)
-    } else {
-        Err(format!("{:#?} is not a directory", path))
-    }
+    if path.is_dir() { Ok(path) } else { Err(format!("{:#?} is not a directory", path)) }
 }

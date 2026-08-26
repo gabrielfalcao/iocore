@@ -38,8 +38,9 @@ impl std::fmt::Display for Error {
             Error::HomePathError(error) => write!(f, "HomePathError: {}", error),
             Error::ReadDirError(error) => write!(f, "ReadDirError: {}", error),
             Error::SafetyError(error) => write!(f, "SafetyError: {}", error),
-            Error::PathDeserializationError(error) =>
-                write!(f, "PathDeserializationError: {}", error),
+            Error::PathDeserializationError(error) => {
+                write!(f, "PathDeserializationError: {}", error)
+            }
             Error::IOCoreException(error) => write!(f, "IOCoreException: {}", error),
             Error::SubprocessError(error) => write!(f, "SubprocessError: {}", error),
             Error::SystemError(error) => write!(f, "SystemError: {}", error),

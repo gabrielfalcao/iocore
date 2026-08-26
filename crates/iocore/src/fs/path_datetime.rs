@@ -1,14 +1,10 @@
-use std::fmt::Display;
-use std::str::FromStr;
-use std::string::ToString;
-use std::time::SystemTime;
+use std::{fmt::Display, str::FromStr, string::ToString, time::SystemTime};
 
-use chrono::format::SecondsFormat;
-use chrono::{DateTime, FixedOffset, Local, NaiveDateTime, Utc};
+use chrono::{DateTime, FixedOffset, Local, NaiveDateTime, Utc, format::SecondsFormat};
 use filetime::FileTime;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use crate::{traceback, Error};
+use crate::{Error, traceback};
 
 #[derive(Clone)]
 pub struct PathDateTime {
@@ -172,8 +168,8 @@ impl std::hash::Hash for PathDateTime {
 
 #[cfg(test)]
 mod tests {
-    use k9::assert_equal;
     use chrono::{DateTime, FixedOffset, Local, NaiveDate, TimeZone};
+    use k9::assert_equal;
 
     use crate::PathDateTime;
 

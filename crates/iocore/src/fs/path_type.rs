@@ -1,6 +1,8 @@
-use std::fmt::Display;
-use std::hash::{Hash, Hasher};
-use std::string::ToString;
+use std::{
+    fmt::Display,
+    hash::{Hash, Hasher},
+    string::ToString,
+};
 
 use serde::{Deserialize, Serialize};
 

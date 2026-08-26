@@ -2,9 +2,13 @@ use std::cmp::Ordering;
 
 use serde::{Deserialize, Serialize};
 
-use crate::errors::Error;
-use crate::fs::path_datetime::PathDateTime;
-use crate::{path_datetime_from_metadata_field, traceback, Path};
+use crate::{
+    Path,
+    errors::Error,
+    fs::path_datetime::PathDateTime,
+    path_datetime_from_metadata_field,
+    traceback,
+};
 /// `PathTimestamps`
 #[derive(Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub struct PathTimestamps {
@@ -32,12 +36,7 @@ impl PathTimestamps {
         let modified: PathDateTime = path_datetime_from_metadata_field!(modified, metadata, path);
         let created: PathDateTime = path_datetime_from_metadata_field!(created, metadata, path);
 
-        Ok(PathTimestamps {
-            path,
-            accessed,
-            modified,
-            created,
-        })
+        Ok(PathTimestamps { path, accessed, modified, created })
     }
 
     pub fn fields(&self) -> [(&'static str, PathDateTime); 1] {
@@ -126,8 +125,9 @@ macro_rules! path_datetime_from_metadata_field {
 
 #[cfg(test)]
 mod tests {
-    use k9::assert_equal;
     use std::cmp::Ordering;
+
+    use k9::assert_equal;
 
     use crate::{Path, PathDateTime, PathTimestamps, Result};
 

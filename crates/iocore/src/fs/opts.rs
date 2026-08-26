@@ -1,7 +1,6 @@
-use std::fmt::Display;
-use std::os::unix::fs::OpenOptionsExt;
+use std::{fmt::Display, os::unix::fs::OpenOptionsExt};
 
-use crate::{traceback, Error};
+use crate::{Error, traceback};
 
 #[derive(Debug)]
 pub struct OpenOptions {

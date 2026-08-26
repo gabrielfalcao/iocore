@@ -109,8 +109,9 @@ pub(crate) fn fallback_cmp_paths_by_parts(a: &Path, b: &Path) -> Ordering {
 
 #[cfg(test)]
 mod test_very_specific_ordering {
-    use crate::Path;
     use k9::assert_equal;
+
+    use crate::Path;
     #[test]
     fn test_paths_should_be_ordered_alphabetically() {
         let mut paths =

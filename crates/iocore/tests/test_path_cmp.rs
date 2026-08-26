@@ -1,8 +1,8 @@
 #[cfg(test)]
 mod test_very_specific_ordering_files {
-    use k9::assert_equal;
     use iocore::Path;
     use iocore_test::path_to_test_file;
+    use k9::assert_equal;
     #[test]
     fn test_paths_should_be_ordered_alphabetically() {
         let mut paths = vec![
@@ -95,9 +95,9 @@ mod test_very_specific_ordering_files {
 }
 #[cfg(test)]
 mod test_very_specific_ordering_folders {
-    use k9::assert_equal;
     use iocore::Path;
     use iocore_test::path_to_test_folder;
+    use k9::assert_equal;
     #[test]
     fn test_paths_should_be_ordered_alphabetically() {
         let mut paths = vec![
@@ -191,9 +191,9 @@ mod test_very_specific_ordering_folders {
 
 #[cfg(test)]
 mod test_very_specific_ordering_files_and_dictories {
-    use k9::assert_equal;
     use iocore::Path;
     use iocore_test::{path_to_test_file, path_to_test_folder};
+    use k9::assert_equal;
     #[test]
     fn test_paths_should_be_ordered_alphabetically() {
         let mut paths = vec![

@@ -58,6 +58,7 @@ impl std::fmt::Display for LsPathType {
 #[cfg(test)]
 mod tests {
     use k9::assert_equal;
+
     use crate::{LsPathType, PathType};
 
     #[test]

@@ -1,10 +1,12 @@
-use std::process::{Command, Stdio};
-use std::str::FromStr;
+use std::{
+    process::{Command, Stdio},
+    str::FromStr,
+};
 
 use regex::Regex;
-use sanitation::{from_hex, SBoolean, SString};
+use sanitation::{SBoolean, SString, from_hex};
 
-use crate::{env_var, traceback, Error};
+use crate::{Error, env_var, traceback};
 
 pub const DEFAULT_UID: u32 = if cfg!(target_os = "macos") { 501 } else { 1001 };
 
@@ -31,13 +33,7 @@ impl User {
     pub fn from_env() -> User {
         let uid = env_var_uid().unwrap_or_else(|_| DEFAULT_UID);
         let name = env_var_user();
-        User {
-            uid,
-            name,
-            group: None,
-            gid: None,
-            groups: Vec::new(),
-        }
+        User { uid, name, group: None, gid: None, groups: Vec::new() }
     }
 
     pub fn from_id_cmd_string(id_stdout: impl std::fmt::Display) -> Result<User, Error> {
@@ -62,13 +58,7 @@ impl User {
                     Group { gid, name }
                 })
                 .collect::<Vec<Group>>();
-            Ok(User {
-                uid,
-                gid: Some(gid),
-                name,
-                group: Some(group),
-                groups,
-            })
+            Ok(User { uid, gid: Some(gid), name, group: Some(group), groups })
         } else {
             Err(traceback!(SystemError, "could not secure user information from /usr/bin/id"))
         }
@@ -154,26 +144,21 @@ pub fn unix_user_info_home(path: &str, name: &str, uid: u32) -> Result<String, E
             crate::Path::raw(match fields.len() {
                 7 => fields[5],
                 10 => fields[7],
-                e =>
+                e => {
                     return Err(traceback!(
                         SystemError,
                         "unexpected number of fields in {:#?} {}",
                         location,
                         e
-                    )),
+                    ));
+                }
             }),
             name,
             uid,
         )?
         .to_string());
     }
-    Err(traceback!(
-        SystemError,
-        "home not found in {} for uid {} ({})",
-        path,
-        uid,
-        name
-    ))
+    Err(traceback!(SystemError, "home not found in {} for uid {} ({})", path, uid, name))
 }
 
 fn env_var_home(user: &str, uid: u32, key: Option<String>) -> Result<String, Error> {
@@ -224,11 +209,7 @@ pub fn guess_unix_home(user: impl Into<String>) -> Result<String, Error> {
     if Path::raw(&path).is_dir() {
         Ok(path)
     } else {
-        Err(traceback!(
-            HomePathError,
-            "guessed unix user home {:#?} is not a folder",
-            &path
-        ))
+        Err(traceback!(HomePathError, "guessed unix user home {:#?} is not a folder", &path))
     }
 }
 
@@ -267,7 +248,7 @@ impl XPC {
                 Ok(nb) => {
                     eprintln!("[warning] XPC_NULL_BOOTSTRAP environment variable is set");
                     Some(SBoolean::new(nb).value())
-                },
+                }
                 Err(_) => None,
             },
             Err(_) => None,
@@ -277,7 +258,7 @@ impl XPC {
                 Ok(flags) => {
                     eprintln!("[warning] XPC_FLAGS environment variable is set");
                     Some(flags)
-                },
+                }
                 Err(_) => None,
             },
             Err(_) => None,
@@ -286,10 +267,6 @@ impl XPC {
             Ok(service_name) => Some(service_name),
             Err(_) => None,
         };
-        XPC {
-            null_bootstrap,
-            flags,
-            service_name,
-        }
+        XPC { null_bootstrap, flags, service_name }
     }
 }

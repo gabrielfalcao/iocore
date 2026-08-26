@@ -2,8 +2,10 @@ use std::process::{Command, Stdio};
 
 use sanitation::SString;
 
-use crate::errors::{Error, Result};
-use crate::fs::Path;
+use crate::{
+    errors::{Error, Result},
+    fs::Path,
+};
 
 /// Utility function to spawn a command from a string rather than
 /// array of arguments.

@@ -1,5 +1,4 @@
-use std::fmt::Display;
-use std::string::ToString;
+use std::{fmt::Display, string::ToString};
 
 use serde::{Deserialize, Serialize};
 

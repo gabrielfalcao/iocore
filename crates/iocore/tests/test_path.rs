@@ -1,13 +1,15 @@
-use std::io::Write;
-use std::os::unix::fs::MetadataExt;
-use std::path::MAIN_SEPARATOR_STR;
-use k9::assert_equal;
+use std::{io::Write, os::unix::fs::MetadataExt, path::MAIN_SEPARATOR_STR};
 
 use iocore::{Error, Path, PathDateTime, PathPermissions, PathStatus, PathType, Result};
 use iocore_test::{
-    current_source_file, folder_path, path_to_test_directory, path_to_test_file,
-    path_to_test_folder, seq_bytes,
+    current_source_file,
+    folder_path,
+    path_to_test_directory,
+    path_to_test_file,
+    path_to_test_folder,
+    seq_bytes,
 };
+use k9::assert_equal;
 use trilobyte::TriloByte;
 
 #[test]
@@ -21,7 +23,6 @@ fn test_path_join() -> Result<()> {
     assert_equal!(folder.join("/a"), Path::new("/a"));
     Ok(())
 }
-
 
 #[test]
 fn test_split_extension() -> Result<()> {
@@ -44,7 +45,10 @@ fn test_abbreviate() -> Result<()> {
     assert_equal!(cargo_path.to_string().starts_with("~"), false);
     assert_equal!(cargo_path.abbreviate().to_string(), "~/.cargo");
 
-    assert_equal!(Path::new(cargo_path.abbreviate().to_string()).to_string(), cargo_path.to_string());
+    assert_equal!(
+        Path::new(cargo_path.abbreviate().to_string()).to_string(),
+        cargo_path.to_string()
+    );
     Ok(())
 }
 
@@ -77,10 +81,8 @@ fn test_path_safe() -> Result<()> {
         Path::safe(long_name),
         Err(Error::FileSystemError("path too long in macos: \"noonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoonnoon\" [iocore::fs::Path::safe:[crates/src/src/fs.rs:89]]\n".to_string()))
     );
-    let long_path_with_short_names = (0..256)
-        .map(|_| "noon".to_string())
-        .collect::<Vec<String>>()
-        .join(MAIN_SEPARATOR_STR);
+    let long_path_with_short_names =
+        (0..256).map(|_| "noon".to_string()).collect::<Vec<String>>().join(MAIN_SEPARATOR_STR);
     assert_equal!(
         Path::safe(&long_path_with_short_names),
         Ok(Path::raw(&long_path_with_short_names))
@@ -91,10 +93,8 @@ fn test_path_safe() -> Result<()> {
 #[cfg(target_os = "linux")]
 #[test]
 fn test_path_safe() -> Result<()> {
-    let path_string = (0..255)
-        .map(|_| format!("path"))
-        .collect::<Vec<String>>()
-        .join(MAIN_SEPARATOR_STR);
+    let path_string =
+        (0..255).map(|_| format!("path")).collect::<Vec<String>>().join(MAIN_SEPARATOR_STR);
     assert_equal!(
         Path::safe(path_string),
         Err(Error::FileSystemError(String::from(
@@ -168,7 +168,6 @@ fn test_path_append() -> Result<()> {
     assert_equal!(path.read()?, "data");
     Ok(())
 }
-
 
 #[test]
 fn test_path_timestamps() -> Result<()> {
@@ -330,7 +329,6 @@ fn test_path_kind() -> Result<()> {
     Ok(())
 }
 
-
 #[test]
 fn test_file() -> Result<()> {
     let test_file = path_to_test_file!("a/b/c").write_unchecked(&[]);
@@ -367,11 +365,7 @@ fn test_path_canonicalize() -> Result<()> {
         Path::raw("~").canonicalize()?,
         Path::raw(iocore::USERS_PATH).join(&iocore::User::id()?.name)
     );
-    assert_equal!(
-        Path::raw(file!()).canonicalize()?.to_string().ends_with("test_path.rs"),
-        true
-
-    );
+    assert_equal!(Path::raw(file!()).canonicalize()?.to_string().ends_with("test_path.rs"), true);
     Ok(())
 }
 

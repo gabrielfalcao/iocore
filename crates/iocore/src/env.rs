@@ -19,7 +19,10 @@ pub fn var(key: impl std::fmt::Display) -> Result<String, Error> {
 ///
 /// ```
 /// use iocore::args_from_string;
-/// assert_eq!(args_from_string("a b/c  --flag  n/o/p "), vec!["a", "b/c", "--flag", "n/o/p"]);
+/// assert_eq!(
+///     args_from_string("a b/c  --flag  n/o/p "),
+///     vec!["a", "b/c", "--flag", "n/o/p"]
+/// );
 /// ```
 pub fn args_from_string(args: impl std::fmt::Display) -> Vec<String> {
     regex::Regex::new(r"\s+")
@@ -45,7 +48,7 @@ macro_rules! env_var {
             Err(error) => {
                 eprintln!("[warning] {}", error.to_string());
                 String::new()
-            },
+            }
         }
     }};
 }

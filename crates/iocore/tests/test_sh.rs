@@ -1,8 +1,11 @@
-use k9::assert_equal;
 use iocore::{
-    Path, shell_command, shell_command_stdout, shell_command_string_output,
+    Path,
+    shell_command,
+    shell_command_stdout,
+    shell_command_string_output,
     shell_command_vec_output,
 };
+use k9::assert_equal;
 use sanitation::SString;
 
 #[test]

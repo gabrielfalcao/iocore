@@ -1,7 +1,9 @@
-use std::fmt;
-use std::fmt::{Display, Formatter};
-use std::iter::Sum;
-use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Sub, SubAssign};
+use std::{
+    fmt,
+    fmt::{Display, Formatter},
+    iter::Sum,
+    ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Sub, SubAssign},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -190,6 +192,7 @@ impl Sum for Size {
 #[cfg(test)]
 mod test_byteunit {
     use k9::assert_equal;
+
     use super::*;
     #[test]
     fn test_unit_scale() {
@@ -208,7 +211,10 @@ mod test_byteunit {
         assert_equal!(ByteUnit::fit(Size::from(1024 * 1024)), (ByteUnit::Mega, None));
         assert_equal!(ByteUnit::fit(Size::from(1024 * 1024 + 37)), (ByteUnit::Mega, Some(37)));
         assert_equal!(ByteUnit::fit(Size::from(1024 * 1024 * 1024)), (ByteUnit::Giga, None));
-        assert_equal!(ByteUnit::fit(Size::from(1024 * 1024 * 1024 + 37)), (ByteUnit::Giga, Some(37)));
+        assert_equal!(
+            ByteUnit::fit(Size::from(1024 * 1024 * 1024 + 37)),
+            (ByteUnit::Giga, Some(37))
+        );
         assert_equal!(ByteUnit::fit(Size::from(1024 * 1024 * 1024 * 1024)), (ByteUnit::Tera, None));
         assert_equal!(
             ByteUnit::fit(Size::from(1024 * 1024 * 1024 * 1024 * 1024)),

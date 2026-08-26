@@ -1,7 +1,9 @@
 use std::path::MAIN_SEPARATOR_STR;
 
-use crate::Path;
-use crate::errors::{Error, Result};
+use crate::{
+    Path,
+    errors::{Error, Result},
+};
 
 pub struct FileName {
     value: String,

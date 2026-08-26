@@ -1,8 +1,12 @@
-use k9::assert_equal;
 use iocore::{Path, Result};
 use iocore_test::{
-    current_source_file, folder_path, path_to_test_file, path_to_test_folder, seq_bytes,
+    current_source_file,
+    folder_path,
+    path_to_test_file,
+    path_to_test_folder,
+    seq_bytes,
 };
+use k9::assert_equal;
 
 #[test]
 fn test_path_to_test_file() -> Result<()> {

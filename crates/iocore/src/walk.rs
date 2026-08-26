@@ -1,7 +1,7 @@
 use dumbeq::DumbEq;
 use thread_groups::ThreadGroup;
 
-use crate::{traceback, Error, Path};
+use crate::{Error, Path, traceback};
 
 pub type MaxDepth = usize;
 pub type Depth = usize;
@@ -41,7 +41,7 @@ fn iocore_walk_dir(
     if !path.exists() {
         match handler.error(&path, traceback!(PathDoesNotExist, path.to_string())) {
             Some(e) => Err(traceback!(WalkDirError, "{} [depth:{}]", e, depth))?,
-            None => {},
+            None => {}
         }
     }
     let path = path.absolute()?;
@@ -52,7 +52,7 @@ fn iocore_walk_dir(
         if path.is_directory() {
             let mut handler = handler.clone();
             match handler.should_scan_directory(&path) {
-                Ok(should_scan_path) =>
+                Ok(should_scan_path) => {
                     if should_scan_path {
                         let sub_path = path.clone();
                         let handler = handler.clone();
@@ -64,23 +64,25 @@ fn iocore_walk_dir(
                                 Some(depth.clone()),
                             )
                         })?;
-                    },
+                    }
+                }
                 Err(error) => match handler.error(&path, error) {
                     Some(e) => Err(traceback!(WalkDirError, "{} [depth:{}]", e, depth))?,
-                    None => {},
+                    None => {}
                 },
             }
         }
         match handler.path_matching(&path) {
-            Ok(should_aggregate_result) =>
+            Ok(should_aggregate_result) => {
                 if should_aggregate_result {
                     if !result.contains(&path) {
                         result.push(path);
                     }
-                },
+                }
+            }
             Err(error) => match handler.error(&path, error) {
                 Some(e) => Err(traceback!(WalkDirError, "{} [depth:{}]", e, depth))?,
-                None => {},
+                None => {}
             },
         }
     }
@@ -96,15 +98,16 @@ fn iocore_walk_dir(
                 .progress_out(path)
                 .map_err(|e| traceback!(WalkDirError, "{} [depth:{}]", e, depth))?;
             match handler.path_matching(path) {
-                Ok(should_aggregate_result) =>
+                Ok(should_aggregate_result) => {
                     if should_aggregate_result {
                         if !result.contains(&path) {
                             result.push(path.clone());
                         }
-                    },
+                    }
+                }
                 Err(error) => match handler.error(&path, error) {
                     Some(e) => Err(traceback!(WalkDirError, "{} [depth:{}]", e, depth))?,
-                    None => {},
+                    None => {}
                 },
             }
         }
@@ -124,16 +127,13 @@ pub fn walk_dir(
 ) -> Result<Vec<Path>, Error> {
     let path = Into::<Path>::into(path);
     let mut result = Vec::<Path>::from_iter(
-        iocore_walk_dir(&path, handler, max_depth, None)?
-            .iter()
-            .map(|path| path.clone()),
+        iocore_walk_dir(&path, handler, max_depth, None)?.iter().map(|path| path.clone()),
     );
     if result.len() > 2 {
         result.sort();
     }
     Ok(result)
 }
-
 
 #[cfg(not(feature = "walk-glob"))]
 pub fn walk_globs(

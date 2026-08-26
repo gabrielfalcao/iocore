@@ -8,37 +8,47 @@ pub(crate) mod path_type;
 pub(crate) mod path_utils;
 pub(crate) mod perms;
 pub(crate) mod size;
-use std::borrow::Cow;
-use std::ops::Deref;
-use std::cmp::Ordering;
-use std::collections::VecDeque;
-use std::fmt::{Debug, Display};
-use std::fs::File;
-use std::hash::{Hash, Hasher};
-use std::io::{Read, Seek, SeekFrom, Write};
-use std::os::unix::fs::{MetadataExt, PermissionsExt};
-use std::path::{PathBuf, MAIN_SEPARATOR_STR};
-use std::process::Stdio;
-use std::str::FromStr;
-use std::string::ToString;
-use std::sync::RwLock;
+use std::{
+    borrow::Cow,
+    cmp::Ordering,
+    collections::VecDeque,
+    fmt::{Debug, Display},
+    fs::File,
+    hash::{Hash, Hasher},
+    io::{Read, Seek, SeekFrom, Write},
+    ops::Deref,
+    os::unix::fs::{MetadataExt, PermissionsExt},
+    path::{MAIN_SEPARATOR_STR, PathBuf},
+    process::Stdio,
+    str::FromStr,
+    string::ToString,
+    sync::RwLock,
+};
+
 use opts::OpenOptions;
 use path_cmp::{
-    cmp_paths_by_parts, partial_cmp_paths_by_parts, path_ord_split_clamp, path_ord_split_max,
+    cmp_paths_by_parts,
+    partial_cmp_paths_by_parts,
+    path_ord_split_clamp,
+    path_ord_split_max,
     path_ord_split_min,
 };
 use path_datetime::PathDateTime;
 use path_utils::{
-    add_trailing_separator, expand_home_regex, path_str_to_relative_subpath,
-    remove_duplicate_separators, remove_start, remove_trailing_slash, repl_beg,
+    add_trailing_separator,
+    expand_home_regex,
+    path_str_to_relative_subpath,
+    remove_duplicate_separators,
+    remove_start,
+    remove_trailing_slash,
+    repl_beg,
 };
 use perms::PathPermissions;
 use sanitation::SString;
-use serde::de::Visitor;
-use serde::{Deserialize, Deserializer, Serialize, Serializer};
+use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Visitor};
 use size::Size;
 
-use crate::{traceback, Error, PathStatus, PathTimestamps, PathType};
+use crate::{Error, PathStatus, PathTimestamps, PathType, traceback};
 
 pub const FILENAME_MAX: usize = if cfg!(target_os = "macos") { 255 } else { 1024 };
 pub const USERS_PATH: &'static str = if cfg!(target_os = "macos") { "/Users" } else { "/home" };
@@ -62,7 +72,7 @@ pub const ROOT_PATH_STR: &'static str = MAIN_SEPARATOR_STR;
 pub struct Path {
     lock: RwLock<String>,
 }
-impl <'a>Path {
+impl<'a> Path {
     /// `new` creates a new [`Path`] expanding `~` to the current unix user HOME.
     pub fn new(path: impl std::fmt::Display) -> Path {
         match Path::safe(path) {
@@ -102,8 +112,8 @@ impl <'a>Path {
     /// Example
     /// ```
     /// {
-    /// use iocore::Path;
-    /// assert_eq!(Path::canonical("~"), Path::new("~").try_canonicalize());
+    ///     use iocore::Path;
+    ///     assert_eq!(Path::canonical("~"), Path::new("~").try_canonicalize());
     /// }
     /// ```
     pub fn canonical(path: impl std::fmt::Display) -> Path {
@@ -113,9 +123,7 @@ impl <'a>Path {
     /// `raw` instantiates a [`Path`] with the given string making no validations nor extensions, unlike [`new`] and [`safe`]
     pub fn raw(lock: impl std::fmt::Display) -> Path {
         let string = lock.to_string();
-        Path {
-            lock: RwLock::new(string),
-        }
+        Path { lock: RwLock::new(string) }
     }
 
     /// `from_path_buf` returns a [`Path`] from a [`std::path::PathBuf`]
@@ -199,22 +207,15 @@ impl <'a>Path {
     }
 
     pub fn relative_to(&self, t: &Path) -> Path {
-        let canonical_self = if self.exists() && t.exists() {
-            self.try_canonicalize()
-        } else {
-            self.clone()
-        };
+        let canonical_self =
+            if self.exists() && t.exists() { self.try_canonicalize() } else { self.clone() };
         let canonical_t =
             if self.exists() && t.exists() { t.try_canonicalize() } else { t.clone() };
         if canonical_self.to_string() == canonical_t.to_string() {
             return Path::raw("./");
         }
 
-        let s = if canonical_self.exists() {
-            canonical_self.to_string()
-        } else {
-            self.to_string()
-        };
+        let s = if canonical_self.exists() { canonical_self.to_string() } else { self.to_string() };
         let t = if canonical_t.exists() { canonical_t.to_string() } else { t.to_string() };
 
         if s.len() > t.len() {
@@ -235,7 +236,11 @@ impl <'a>Path {
                 return Path::raw(sub_path);
             }
         } else {
-            todo!("please open an issue at https://github.com/gabrielfalcao/src/issues or submit a pull-request with instructions of how to reproduce the current scenario:\nself.relative_to(other) where self={} and other={}", self.to_string(), t.to_string());
+            todo!(
+                "please open an issue at https://github.com/gabrielfalcao/src/issues or submit a pull-request with instructions of how to reproduce the current scenario:\nself.relative_to(other) where self={} and other={}",
+                self.to_string(),
+                t.to_string()
+            );
         }
         let new_path = Path::raw(&t);
         return new_path;
@@ -289,9 +294,9 @@ impl <'a>Path {
     ///
     /// ```
     /// {
-    /// use iocore::Path;
-    /// Path::new("tests/doctest-example").write(b"test").unwrap();
-    /// assert_eq!(Path::raw("tests/doctest-example").read().unwrap(), "test");
+    ///     use iocore::Path;
+    ///     Path::new("tests/doctest-example").write(b"test").unwrap();
+    ///     assert_eq!(Path::raw("tests/doctest-example").read().unwrap(), "test");
     /// }
     /// ```
     pub fn write(&self, contents: &[u8]) -> Result<Path, Error> {
@@ -349,14 +354,15 @@ impl <'a>Path {
         }
         match std::fs::rename(&self, to.path()) {
             Ok(_) => Ok(to),
-            Err(error) =>
+            Err(error) => {
                 return Err(traceback!(
                     FileSystemError,
                     "renaming {:#?} to {:#?}: {}",
                     self.to_string(),
                     to.to_string(),
                     error
-                )),
+                ));
+            }
         }
     }
 
@@ -364,8 +370,8 @@ impl <'a>Path {
         if self.is_directory() {
             for child in self.list()? {
                 match child.delete() {
-                    Ok(_) => {},
-                    Err(_) => {},
+                    Ok(_) => {}
+                    Err(_) => {}
                 };
             }
             std::fs::remove_dir(&self).map_err(|e| {
@@ -573,10 +579,7 @@ impl <'a>Path {
         let name = self.name();
         let parts = name.split('.').map(|a| a.to_string()).collect::<Vec<String>>();
         if parts.len() > 1 {
-            (
-                parts[..parts.len() - 1].to_vec().join("."),
-                Some(parts[parts.len() - 1].to_string()),
-            )
+            (parts[..parts.len() - 1].to_vec().join("."), Some(parts[parts.len() - 1].to_string()))
         } else {
             (parts.join("."), None)
         }
@@ -656,12 +659,13 @@ impl <'a>Path {
         let name = self.name();
         match self.expand().path().canonicalize() {
             Ok(path) => Ok(Path::from(path)),
-            Err(e) =>
+            Err(e) => {
                 if let Some(ancestor) = self.parent() {
                     Ok(ancestor.try_absolute().join(name))
                 } else {
                     Err(traceback!(FileSystemError, e.to_string()))
-                },
+                }
+            }
         }
     }
 
@@ -724,11 +728,8 @@ impl <'a>Path {
     }
 
     pub fn parent(&self) -> Option<Path> {
-        let parent = self
-            .path()
-            .parent()
-            .map(|p| p.display().to_string())
-            .unwrap_or_else(|| String::new());
+        let parent =
+            self.path().parent().map(|p| p.display().to_string()).unwrap_or_else(|| String::new());
         let path = Path::from(if parent.trim().is_empty() {
             format!(".{}", MAIN_SEPARATOR_STR)
         } else {
@@ -804,11 +805,11 @@ impl <'a>Path {
     /// Example
     /// ```
     /// {
-    /// use iocore::Path;
-    /// let path = Path::tmp().join("sub-folder").join("sub-sub-folder");
-    /// assert_eq!(path.exists(), false);
-    /// assert_eq!(path.mkdir().unwrap(), path.clone());
-    /// assert_eq!(path.exists(), true);
+    ///     use iocore::Path;
+    ///     let path = Path::tmp().join("sub-folder").join("sub-sub-folder");
+    ///     assert_eq!(path.exists(), false);
+    ///     assert_eq!(path.mkdir().unwrap(), path.clone());
+    ///     assert_eq!(path.exists(), true);
     /// }
     /// ```
     pub fn mkdir(&self) -> Result<Path, Error> {
@@ -830,17 +831,17 @@ impl <'a>Path {
     /// Example
     /// ```
     /// {
-    /// use iocore::Path;
-    /// let path = Path::tmp();
-    /// let sub_items = vec![
-    ///     path.join("path-sub-folder-a").mkdir_unchecked(),
-    ///     path.join("path-sub-folder-b").mkdir_unchecked(),
-    ///     path.join("path-sub-folder-c").mkdir_unchecked(),
-    ///     path.join("path-file-a").write_unchecked(&[]),
-    ///     path.join("path-file-b").write_unchecked(&[]),
-    ///     path.join("path-file-c").write_unchecked(&[]),
-    /// ];
-    /// assert_eq!(path.list(), Ok(sub_items));
+    ///     use iocore::Path;
+    ///     let path = Path::tmp();
+    ///     let sub_items = vec![
+    ///         path.join("path-sub-folder-a").mkdir_unchecked(),
+    ///         path.join("path-sub-folder-b").mkdir_unchecked(),
+    ///         path.join("path-sub-folder-c").mkdir_unchecked(),
+    ///         path.join("path-file-a").write_unchecked(&[]),
+    ///         path.join("path-file-b").write_unchecked(&[]),
+    ///         path.join("path-file-c").write_unchecked(&[]),
+    ///     ];
+    ///     assert_eq!(path.list(), Ok(sub_items));
     /// }
     /// ```
     pub fn list(&self) -> Result<Vec<Path>, Error> {
@@ -902,30 +903,34 @@ impl <'a>Path {
         let readonly = permissions.readonly();
 
         match self.path_type() {
-            PathType::Directory =>
+            PathType::Directory => {
                 if readonly {
                     PathStatus::ReadOnlyDirectory
                 } else {
                     PathStatus::WritableDirectory
-                },
-            PathType::File =>
+                }
+            }
+            PathType::File => {
                 if readonly {
                     PathStatus::ReadOnlyFile
                 } else {
                     PathStatus::WritableFile
-                },
-            PathType::Symlink =>
+                }
+            }
+            PathType::Symlink => {
                 if readonly {
                     PathStatus::ReadOnlySymlink
                 } else {
                     PathStatus::WritableSymlink
-                },
-            PathType::Setuid =>
+                }
+            }
+            PathType::Setuid => {
                 if readonly {
                     PathStatus::ReadOnlySetuid
                 } else {
                     PathStatus::WritableSetuid
-                },
+                }
+            }
             PathType::None => PathStatus::None,
         }
     }
@@ -945,7 +950,7 @@ impl <'a>Path {
     pub fn path_type(&self) -> PathType {
         match self.meta() {
             Err(_) => PathType::None,
-            Ok(meta) =>
+            Ok(meta) => {
                 if meta.is_file() {
                     PathType::File
                 } else if meta.is_dir() {
@@ -954,7 +959,8 @@ impl <'a>Path {
                     PathType::Symlink
                 } else {
                     PathType::None
-                },
+                }
+            }
         }
     }
 
@@ -970,8 +976,8 @@ impl <'a>Path {
         match self.parent() {
             Some(parent) => {
                 parent.mkdir()?;
-            },
-            None => {},
+            }
+            None => {}
         }
         Ok(self.clone())
     }
@@ -982,11 +988,11 @@ impl <'a>Path {
     /// Example
     /// ```
     /// {
-    /// use iocore::Path;
-    /// let path = Path::tmp().join("sub-folder").join("sub-sub-folder");
-    /// assert_eq!(path.exists(), false);
-    /// assert_eq!(path.mkdir_unchecked(), path);
-    /// assert_eq!(path.exists(), true);
+    ///     use iocore::Path;
+    ///     let path = Path::tmp().join("sub-folder").join("sub-sub-folder");
+    ///     assert_eq!(path.exists(), false);
+    ///     assert_eq!(path.mkdir_unchecked(), path);
+    ///     assert_eq!(path.exists(), true);
     /// }
     /// ```
     pub fn mkdir_unchecked(&self) -> Path {
@@ -1000,17 +1006,17 @@ impl <'a>Path {
     /// Example
     /// ```
     /// {
-    /// use iocore::Path;
-    /// let parent = Path::tmp().join("sub-folder");
-    /// let path = parent.join("sub-sub-folder").join("sub-sub-sub-folder");
+    ///     use iocore::Path;
+    ///     let parent = Path::tmp().join("sub-folder");
+    ///     let path = parent.join("sub-sub-folder").join("sub-sub-sub-folder");
     ///
-    /// assert_eq!(path.exists(), false);
-    /// assert_eq!(parent.exists(), false);
+    ///     assert_eq!(path.exists(), false);
+    ///     assert_eq!(parent.exists(), false);
     ///
-    /// assert_eq!(path.mkdir_parents_unchecked(), path);
+    ///     assert_eq!(path.mkdir_parents_unchecked(), path);
     ///
-    /// assert_eq!(path.exists(), false);
-    /// assert_eq!(parent.exists(), true);
+    ///     assert_eq!(path.exists(), false);
+    ///     assert_eq!(parent.exists(), true);
     /// }
     /// ```
     pub fn mkdir_parents_unchecked(&self) -> Path {
@@ -1024,14 +1030,14 @@ impl <'a>Path {
     /// Example
     /// ```
     /// {
-    /// use iocore::Path;
-    /// let path = Path::tmp_file();
-    /// assert_eq!(path.is_file(), true);
-    /// assert_eq!(path.exists(), true);
+    ///     use iocore::Path;
+    ///     let path = Path::tmp_file();
+    ///     assert_eq!(path.is_file(), true);
+    ///     assert_eq!(path.exists(), true);
     ///
-    /// assert_eq!(path.write_unchecked(path.to_string().as_bytes()), path);
-    /// assert_eq!(path.delete_unchecked(), path);
-    /// assert_eq!(path.exists(), false);
+    ///     assert_eq!(path.write_unchecked(path.to_string().as_bytes()), path);
+    ///     assert_eq!(path.delete_unchecked(), path);
+    ///     assert_eq!(path.exists(), false);
     /// }
     /// ```
     pub fn write_unchecked(&self, contents: &[u8]) -> Path {
@@ -1045,13 +1051,13 @@ impl <'a>Path {
     /// Example
     /// ```
     /// {
-    /// use iocore::Path;
-    /// let path = Path::tmp();
-    /// assert_eq!(path.is_directory(), true);
-    /// assert_eq!(path.exists(), true);
+    ///     use iocore::Path;
+    ///     let path = Path::tmp();
+    ///     assert_eq!(path.is_directory(), true);
+    ///     assert_eq!(path.exists(), true);
     ///
-    /// assert_eq!(path, path.delete_unchecked());
-    /// assert_eq!(path.exists(), false);
+    ///     assert_eq!(path, path.delete_unchecked());
+    ///     assert_eq!(path.exists(), false);
     /// }
     /// ```
     pub fn delete_unchecked(&self) -> Path {
@@ -1064,10 +1070,10 @@ impl <'a>Path {
     /// Example
     /// ```
     /// {
-    /// use iocore::Path;
-    /// let path = Path::raw("/Users/stevejobs/Library/Preferences");
-    /// let result = path.matches_regex(r"^/Users/(?<user>[^/]+)/");
-    /// assert_eq!(result, Ok(true))
+    ///     use iocore::Path;
+    ///     let path = Path::raw("/Users/stevejobs/Library/Preferences");
+    ///     let result = path.matches_regex(r"^/Users/(?<user>[^/]+)/");
+    ///     assert_eq!(result, Ok(true))
     /// }
     /// ```
     pub fn matches_regex(&self, pattern: &str) -> crate::Result<bool> {
@@ -1080,13 +1086,13 @@ impl <'a>Path {
     /// Example
     /// ```
     /// {
-    /// use iocore::Path;
-    /// let path = Path::raw("/Users/stevejobs/Library/Preferences");
-    /// let result = path.search_regex(r"^/Users/(?<user>[^/]+)/");
-    /// assert!(result.is_ok());
-    /// let (full, parts) = result.unwrap();
-    /// assert_eq!(full, "/Users/stevejobs/");
-    /// assert_eq!(parts, vec!["stevejobs"],);
+    ///     use iocore::Path;
+    ///     let path = Path::raw("/Users/stevejobs/Library/Preferences");
+    ///     let result = path.search_regex(r"^/Users/(?<user>[^/]+)/");
+    ///     assert!(result.is_ok());
+    ///     let (full, parts) = result.unwrap();
+    ///     assert_eq!(full, "/Users/stevejobs/");
+    ///     assert_eq!(parts, vec!["stevejobs"],);
     /// }
     /// ```
     pub fn search_regex(&self, pattern: &str) -> crate::Result<(String, Vec<String>)> {
@@ -1100,7 +1106,7 @@ impl <'a>Path {
                     parts.push(caps.get(j).unwrap().as_str().to_string());
                 }
                 Ok((full, parts))
-            },
+            }
             None => Err(Error::PatternMismatch(format!(
                 "regex '{}' does not match path '{}'",
                 pattern, &haystack
@@ -1114,11 +1120,7 @@ impl <'a>Path {
 
     pub fn collapse(&self) -> Path {
         let path = self.relative_to_cwd();
-        if path.is_absolute() {
-            path.abbreviate()
-        } else {
-            path
-        }
+        if path.is_absolute() { path.abbreviate() } else { path }
     }
 }
 
@@ -1386,8 +1388,8 @@ impl<'de> Visitor<'de> for PathVisitor {
 
 #[cfg(test)]
 mod tests {
-    use k9::assert_equal;
     use iocore_test::current_source_file;
+    use k9::assert_equal;
 
     use crate::Path;
     #[test]

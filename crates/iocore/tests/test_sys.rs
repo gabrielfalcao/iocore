@@ -1,6 +1,6 @@
-use k9::assert_equal;
 use iocore::{User, guess_unix_home, unix_user_info_home, var as env_var, *};
 use iocore_test::path_to_test_file;
+use k9::assert_equal;
 
 #[cfg(target_os = "macos")]
 #[test]
@@ -30,78 +30,24 @@ fn test_user_from_id_cmd_string() -> Result<()> {
     assert_equal!(
         user.groups,
         vec![
-            Group {
-                gid: 501,
-                name: format!("name"),
-            },
-            Group {
-                gid: 20,
-                name: format!("group"),
-            },
-            Group {
-                gid: 20,
-                name: format!("group"),
-            },
-            Group {
-                gid: 101,
-                name: format!("access_bpf"),
-            },
-            Group {
-                gid: 12,
-                name: format!("everyone"),
-            },
-            Group {
-                gid: 61,
-                name: format!("localaccounts"),
-            },
-            Group {
-                gid: 79,
-                name: format!("_appserverusr"),
-            },
-            Group {
-                gid: 80,
-                name: format!("admin"),
-            },
-            Group {
-                gid: 81,
-                name: format!("_appserveradm"),
-            },
-            Group {
-                gid: 98,
-                name: format!("_lpadmin"),
-            },
-            Group {
-                gid: 701,
-                name: format!("com.apple.sharepoint.group.1"),
-            },
-            Group {
-                gid: 702,
-                name: format!("com.apple.sharepoint.group.2"),
-            },
-            Group {
-                gid: 33,
-                name: format!("_appstore"),
-            },
-            Group {
-                gid: 100,
-                name: format!("_lpoperator"),
-            },
-            Group {
-                gid: 204,
-                name: format!("_developer"),
-            },
-            Group {
-                gid: 250,
-                name: format!("_analyticsusers"),
-            },
-            Group {
-                gid: 395,
-                name: format!("com.apple.access_ftp"),
-            },
-            Group {
-                gid: 398,
-                name: format!("com.apple.access_screensharing"),
-            }
+            Group { gid: 501, name: format!("name") },
+            Group { gid: 20, name: format!("group") },
+            Group { gid: 20, name: format!("group") },
+            Group { gid: 101, name: format!("access_bpf") },
+            Group { gid: 12, name: format!("everyone") },
+            Group { gid: 61, name: format!("localaccounts") },
+            Group { gid: 79, name: format!("_appserverusr") },
+            Group { gid: 80, name: format!("admin") },
+            Group { gid: 81, name: format!("_appserveradm") },
+            Group { gid: 98, name: format!("_lpadmin") },
+            Group { gid: 701, name: format!("com.apple.sharepoint.group.1") },
+            Group { gid: 702, name: format!("com.apple.sharepoint.group.2") },
+            Group { gid: 33, name: format!("_appstore") },
+            Group { gid: 100, name: format!("_lpoperator") },
+            Group { gid: 204, name: format!("_developer") },
+            Group { gid: 250, name: format!("_analyticsusers") },
+            Group { gid: 395, name: format!("com.apple.access_ftp") },
+            Group { gid: 398, name: format!("com.apple.access_screensharing") }
         ]
     );
     Ok(())

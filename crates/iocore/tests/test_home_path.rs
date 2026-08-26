@@ -1,7 +1,5 @@
+use iocore::{Error, Path, Result, User};
 use k9::assert_equal;
-
-use iocore::{Error, Path, User, Result};
-
 
 fn home_path() -> String {
     User::id().unwrap().home().unwrap()
