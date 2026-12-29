@@ -9,7 +9,7 @@ members = [
 version = "3.2.0"
 edition = "2024"
 
-description = """IOCore is a safe library for unix CLI tools and Systems programming.
+description = """IOCore is a safe library for CLI tools and Systems programming.
 
 IOCore provides the [`iocore::Path`] abstraction of file-system paths
 designed to replace most [`std::path`] and [`std::fs`] operations with
@@ -25,7 +25,7 @@ IOCore provides the [`iocore::walk_dir`] function and its companion
 trait [`iocore::WalkProgressHandler`] which traverses file-systems
 quickly via threads.
 
-IOcore provides [`iocore::User`] which provides unix user information
+IOcore provides [`iocore::User`] which provides user information
 such as uid, path to home etc.
 
 The module [`iocore::env`] provides [`iocore::env:args`] returns a

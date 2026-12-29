@@ -20,7 +20,6 @@
 //! ⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣶⣦⣤⣤⣤⣤⣴⣶⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿
 //! ```
 //!
-#![cfg(target_family = "unix")]
 #[macro_use] extern crate lazy_static;
 pub mod env;
 pub(crate) mod errors;

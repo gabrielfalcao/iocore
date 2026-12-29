@@ -17,13 +17,18 @@ use std::{
     hash::{Hash, Hasher},
     io::{Read, Seek, SeekFrom, Write},
     ops::Deref,
-    os::unix::fs::{MetadataExt, PermissionsExt},
     path::{MAIN_SEPARATOR_STR, PathBuf},
     process::Stdio,
     str::FromStr,
     string::ToString,
     sync::RwLock,
 };
+#[cfg(target_family = "unix")]
+os::unix::fs::{MetadataExt, PermissionsExt};
+
+#[cfg(target_family = "windows")]
+os::windows::fs::{FileExt,FileTimesExt,FileTypeExt,MetadataExt, OpenOptionsExt};
+
 
 use opts::OpenOptions;
 use path_cmp::{
